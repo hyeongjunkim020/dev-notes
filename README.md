@@ -4,5 +4,6 @@
 
 ## 목록
 
+- [Node.js + mysql2: 커넥션 풀은 lazy — "DB 연결 성공" 로그를 제대로 찍기](2026-07-10-mysql2-pool-lazy-connection-log.md) — 2026-07-10
 - [문자열 인코딩 정리 — 바이트, hex, base64, 그리고 해시 대조](2026-07-09-encoding-hex-base64-hashing.md) — 2026-07-09
 - [로컬에서 두 서버를 동시에 브레이크포인트 디버깅하기 (Spring ↔ Node 목서버)](2026-07-08-dual-process-debugging.md) — 2026-07-08
