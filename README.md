@@ -4,6 +4,7 @@
 
 ## 목록
 
+- [트랜잭션 전파를 타임라인 한 장으로 — REQUIRED 편승과 REQUIRES_NEW 독립 커밋](2026-07-27-transaction-propagation-timeline.md) — 2026-07-27
 - [헤더 주입형 SSO와 SSR 멀티홉 함정 — 리버스 프록시로 신원 바꿔치기](2026-07-22-header-injection-sso-and-ssr-multi-hop.md) — 2026-07-22
 - [이름규칙(AOP)으로 거는 Spring 트랜잭션 — `@Transactional` 없이 도는 원리](2026-07-20-spring-name-convention-aop-transactions.md) — 2026-07-20
 - [Node.js + mysql2: 커넥션 풀은 lazy — "DB 연결 성공" 로그를 제대로 찍기](2026-07-10-mysql2-pool-lazy-connection-log.md) — 2026-07-10
