@@ -4,6 +4,7 @@
 
 ## 목록
 
+- [SSR 에러 리다이렉트 루프 해부 — 실패를 '/'로 보내면 브라우저가 멈춘다](2026-07-29-ssr-error-redirect-loop.md) — 2026-07-29
 - [트랜잭션 전파를 타임라인 한 장으로 — REQUIRED 편승과 REQUIRES_NEW 독립 커밋](2026-07-27-transaction-propagation-timeline.md) — 2026-07-27
 - [컨테이너 설정파일은 호스트에서 고친다 — bind mount 역산과 무중단 반영 루틴](2026-07-23-container-bind-mount-config-editing.md) — 2026-07-23
 - [헤더 주입형 SSO와 SSR 멀티홉 함정 — 리버스 프록시로 신원 바꿔치기](2026-07-22-header-injection-sso-and-ssr-multi-hop.md) — 2026-07-22
