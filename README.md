@@ -4,6 +4,7 @@
 
 ## 목록
 
+- [`docker restart` 는 recreate 가 아니다 — 멱등하지 않은 entrypoint 가 만드는 무로그 즉사 루프](2026-08-12-docker-restart-vs-recreate-idempotent-entrypoint.md) — 2026-08-12
 - [SSR 에러 리다이렉트 루프 해부 — 실패를 '/'로 보내면 브라우저가 멈춘다](2026-07-29-ssr-error-redirect-loop.md) — 2026-07-29
 - [트랜잭션 전파를 타임라인 한 장으로 — REQUIRED 편승과 REQUIRES_NEW 독립 커밋](2026-07-27-transaction-propagation-timeline.md) — 2026-07-27
 - [컨테이너 설정파일은 호스트에서 고친다 — bind mount 역산과 무중단 반영 루틴](2026-07-23-container-bind-mount-config-editing.md) — 2026-07-23
