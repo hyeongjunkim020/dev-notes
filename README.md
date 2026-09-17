@@ -4,6 +4,10 @@
 
 ## 목록
 
+- [감시 지표는 "이름이 약속한 것"을 재야 한다 — 포트 핑에서 실제 로그인 왕복으로](2026-09-14-healthcheck-should-measure-what-it-promises.md) — 2026-09-14
+- [쿠키는 이름만으로 지워지지 않는다 — 삭제 쿠키의 Path/Domain 일치 규칙](2026-08-27-cookie-deletion-path-domain-match.md) — 2026-08-27
+- [Java `HttpClient` 의 기본값은 HTTP/2 다 — 평문 h2c 업그레이드가 만드는 타임아웃](2026-08-25-java-httpclient-http2-h2c-upgrade.md) — 2026-08-25
+- [`git push` 는 브랜치 하나가 아니라 "거기서 도달 가능한 모든 커밋"을 올린다](2026-08-13-git-push-sends-reachable-ancestors.md) — 2026-08-13
 - [`docker restart` 는 recreate 가 아니다 — 멱등하지 않은 entrypoint 가 만드는 무로그 즉사 루프](2026-08-12-docker-restart-vs-recreate-idempotent-entrypoint.md) — 2026-08-12
 - [SSR 에러 리다이렉트 루프 해부 — 실패를 '/'로 보내면 브라우저가 멈춘다](2026-07-29-ssr-error-redirect-loop.md) — 2026-07-29
 - [트랜잭션 전파를 타임라인 한 장으로 — REQUIRED 편승과 REQUIRES_NEW 독립 커밋](2026-07-27-transaction-propagation-timeline.md) — 2026-07-27
