@@ -28,7 +28,7 @@ Spring에는 `NameMatchTransactionAttributeSource` + `AspectJExpressionPointcut`
 | 어드바이저 | 대상 클래스 | 적용되는 접두어 |
 |---|---|---|
 | `txAdvice` | 이름이 **`Service`로 끝나는** 것 | 읽기전용 여러 종 + 쓰기 여러 종 |
-| `nTxAdvice` | 이름이 **`Biz`로 끝나는** 것 | **`nTx` 하나뿐** |
+| `newTxAdvice` | 이름이 **`Biz`로 끝나는** 것 | **`newTx` 하나뿐** |
 
 두 그룹의 커버 범위가 **비대칭**이라는 점을 기억하자(함정의 뿌리).
 
@@ -42,14 +42,14 @@ p.setProperty("find*",   "PROPAGATION_REQUIRED,readOnly");
 p.setProperty("create*", "PROPAGATION_REQUIRED,-Exception");   // -Exception = 롤백 규칙
 p.setProperty("update*", "PROPAGATION_REQUIRED,-Exception");
 p.setProperty("delete*", "PROPAGATION_REQUIRED,-Exception");
-p.setProperty("nTx*",    "PROPAGATION_REQUIRES_NEW,-Exception");
+p.setProperty("newTx*",    "PROPAGATION_REQUIRES_NEW,-Exception");
 ```
 
 | 트랜잭션 종류 | 걸리는 클래스 | 인식하는 접두어(예) | 전파 | 롤백 |
 |---|---|---|---|---|
 | **읽기전용** | `*Service` | `get` `find` `select` `list` `search` `count` | REQUIRED + readOnly | 기본 |
 | **쓰기** | `*Service` | `create` `insert` `update` `delete` `generate` | REQUIRED | `Exception` 전부 |
-| **nTx(독립)** | `*Biz` | `nTx` | **REQUIRES_NEW** | `Exception` 전부 |
+| **newTx(독립)** | `*Biz` | `newTx` | **REQUIRES_NEW** | `Exception` 전부 |
 
 - **REQUIRED**: 상위 트랜잭션 있으면 편승, 없으면 새로 시작 (기본).
 - **REQUIRES_NEW**: 항상 독립된 새 트랜잭션 (→ 4장).
@@ -85,30 +85,30 @@ p.setProperty("nTx*",    "PROPAGATION_REQUIRES_NEW,-Exception");
 
 - **유형 A — `*Service`의 미커버 접두어**: 경계여야 하는데 접두어가 목록 밖이라 경계가 안 생김.
   예) `executeReport()`, `syncCatalog()` — `execute*`/`sync*`가 목록에 없으면 무경계.
-- **유형 B — `*Biz`의 `nTx` 아닌 메서드**: `*Biz`는 `nTx`만 커버. `*Biz`의 `create/update…`는 **원래 상위 `*Service` 트랜잭션에 편승하도록 설계**된 것. 하지만 `*Biz`를 트랜잭션 밖에서 직접 부르면 무경계.
+- **유형 B — `*Biz`의 `newTx` 아닌 메서드**: `*Biz`는 `newTx`만 커버. `*Biz`의 `create/update…`는 **원래 상위 `*Service` 트랜잭션에 편승하도록 설계**된 것. 하지만 `*Biz`를 트랜잭션 밖에서 직접 부르면 무경계.
 
 ### 3-4. 개발자 안전 규칙 ✅
 
 1. **쓰기 메서드는 반드시 커버되는 접두어(`create`/`insert`/`update`/`delete`/`generate`)로 시작**하라. 읽기는 `get`/`find`/`select` 등.
-2. **`*Biz`를 트랜잭션 밖(컨트롤러·스케줄러·인터셉터)에서 직접 호출**해야 한다면, 그 메서드는 `nTx`로 시작해야 독립 트랜잭션이 걸린다.
+2. **`*Biz`를 트랜잭션 밖(컨트롤러·스케줄러·인터셉터)에서 직접 호출**해야 한다면, 그 메서드는 `newTx`로 시작해야 독립 트랜잭션이 걸린다.
 3. 다단계 쓰기는 반드시 **커버되는 `*Service` 메서드 하나 안에** 넣어라. 컨트롤러에서 여러 서비스를 순차 호출하면 원자성이 없다.
 
 > `do`/`process`/`handle`/`save`/`apply`/`send`/`export`/`add` 처럼 **흔히 쓰지만 목록에 없을 법한** 접두어가 특히 위험하다. 이름 하나 잘못 골라서 트랜잭션이 통째로 안 걸릴 수 있다.
 
 ---
 
-## 4. `nTx` = REQUIRES_NEW — 독립 트랜잭션
+## 4. `newTx` = REQUIRES_NEW — 독립 트랜잭션
 
 ### 4-1. 무슨 뜻인가
 
 ```
 바깥 트랜잭션 진행 중
    │
-   ├─ nTx 메서드 진입 → 바깥을 잠시 보류(suspend)
-   │                    → 별도 커넥션으로 새 트랜잭션 시작
-   │                    → 독립적으로 커밋/롤백
+   ├─ newTx 메서드 진입 → 바깥을 잠시 보류(suspend)
+   │                      → 별도 커넥션으로 새 트랜잭션 시작
+   │                      → 독립적으로 커밋/롤백
    │
-   └─ 바깥이 나중에 롤백돼도, 이미 커밋된 nTx 결과는 살아남음
+   └─ 바깥이 나중에 롤백돼도, 이미 커밋된 newTx 결과는 살아남음
 ```
 
 용도: **본 흐름이 실패해도 반드시 남겨야 하는 기록** (감사 로그, 실패 카운트 등).
@@ -116,17 +116,17 @@ p.setProperty("nTx*",    "PROPAGATION_REQUIRES_NEW,-Exception");
 ### 4-2. 교과서 예시 — 실패 카운트
 
 로그인에서 비밀번호가 틀리면:
-1. `nTxUpdateFailCount()`(REQUIRES_NEW)로 **실패 카운트 +1을 독립 커밋**
+1. `newTxUpdateFailCount()`(REQUIRES_NEW)로 **실패 카운트 +1을 독립 커밋**
 2. 직후 예외를 던져 **바깥 트랜잭션은 롤백**
 
 → 본 작업은 실패(롤백)했지만 실패 카운트 증가는 남는다. 이게 REQUIRES_NEW의 존재 이유다.
 
-### 4-3. self-invocation 함정 (nTx 버전)
+### 4-3. self-invocation 함정 (newTx 버전)
 
-- **`nTx`가 `*Service`에 있으면 아예 안 걸린다.** `nTx`는 `*Biz`만 커버하기 때문. 이름은 "독립 트랜잭션"을 암시해도 실제론 트랜잭션이 안 붙는다.
-- **같은 빈 내부에서 `this.nTx…()`로 자기 호출하면** 프록시를 우회해 REQUIRES_NEW가 무시된다. 반드시 **다른 빈(주입된 프록시)을 거쳐** 호출해야 한다.
+- **`newTx`가 `*Service`에 있으면 아예 안 걸린다.** `newTx`는 `*Biz`만 커버하기 때문. 이름은 "독립 트랜잭션"을 암시해도 실제론 트랜잭션이 안 붙는다.
+- **같은 빈 내부에서 `this.newTx…()`로 자기 호출하면** 프록시를 우회해 REQUIRES_NEW가 무시된다. 반드시 **다른 빈(주입된 프록시)을 거쳐** 호출해야 한다.
 
-> **심화 — 커넥션 풀 주의**: REQUIRES_NEW는 바깥 커넥션을 반납하지 않은 채 풀에서 하나를 더 꺼낸다. "바깥 REQUIRED 안에서 nTx 호출"이 겹치면 스레드당 커넥션 2개를 동시 점유한다. 작은 풀에서 동시 요청이 몰리면 고갈 위험이 있다.
+> **심화 — 커넥션 풀 주의**: REQUIRES_NEW는 바깥 커넥션을 반납하지 않은 채 풀에서 하나를 더 꺼낸다. "바깥 REQUIRED 안에서 newTx 호출"이 겹치면 스레드당 커넥션 2개를 동시 점유한다. 작은 풀에서 동시 요청이 몰리면 고갈 위험이 있다.
 
 ---
 
@@ -176,10 +176,10 @@ p.setProperty("nTx*",    "PROPAGATION_REQUIRES_NEW,-Exception");
 
 ## 7. 개발자 체크리스트
 
-- [ ] 새 메서드의 이름 접두어가 **커버 목록에 있는가?** (읽기 / 쓰기 / nTx)
+- [ ] 새 메서드의 이름 접두어가 **커버 목록에 있는가?** (읽기 / 쓰기 / newTx)
 - [ ] 쓰기 메서드인데 `do`/`process`/`handle`/`save`/`apply` 등으로 시작하지 않는가? → **트랜잭션 안 걸림**.
 - [ ] 다단계 쓰기를 **하나의 커버된 `*Service` 메서드** 안에 넣었는가?
-- [ ] `*Biz`를 트랜잭션 밖에서 직접 부른다면 그 메서드는 `nTx`로 시작하는가?
+- [ ] `*Biz`를 트랜잭션 밖에서 직접 부른다면 그 메서드는 `newTx`로 시작하는가?
 - [ ] 같은 빈 안에서 `this.xxx()`로 트랜잭션 메서드를 부르지 않는가? (self-invocation 무효)
 - [ ] 컨트롤러/인터셉터/스케줄러/`@Async`에서 시작하는 다건 쓰기가 아닌가?
 - [ ] 두 DataSource를 한 메서드에서 함께 쓰지 않는가? (**멀티 DB 원자성 없음**)

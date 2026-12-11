@@ -17,6 +17,7 @@
 - [컨테이너 설정파일은 호스트에서 고친다 — bind mount 역산과 무중단 반영 루틴](2026-07-23-container-bind-mount-config-editing.md) — 2026-07-23
 - [헤더 주입형 SSO와 SSR 멀티홉 함정 — 리버스 프록시로 신원 바꿔치기](2026-07-22-header-injection-sso-and-ssr-multi-hop.md) — 2026-07-22
 - [이름규칙(AOP)으로 거는 Spring 트랜잭션 — `@Transactional` 없이 도는 원리](2026-07-20-spring-name-convention-aop-transactions.md) — 2026-07-20
+- [같은 해시, 다른 표기 — 비교하는 3가지 방법과 바이트 비교](2026-07-15-hash-compare-three-ways-and-byte-comparison.md) — 2026-07-15
 - [Node.js + mysql2: 커넥션 풀은 lazy — "DB 연결 성공" 로그를 제대로 찍기](2026-07-10-mysql2-pool-lazy-connection-log.md) — 2026-07-10
 - [문자열 인코딩 정리 — 바이트, hex, base64, 그리고 해시 대조](2026-07-09-encoding-hex-base64-hashing.md) — 2026-07-09
 - [로컬에서 두 서버를 동시에 브레이크포인트 디버깅하기 (Spring ↔ Node 목서버)](2026-07-08-dual-process-debugging.md) — 2026-07-08

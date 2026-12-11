@@ -6,14 +6,14 @@
 
 ## 1. 예제 구조
 
-각 메서드는 자기 INSERT 한 개씩 실행하고, 본문 안에서 다음 메서드를 호출한다. `create*`는 REQUIRED, `nTx*`는 REQUIRES_NEW로 걸려 있다고 하자.
+각 메서드는 자기 INSERT 한 개씩 실행하고, 본문 안에서 다음 메서드를 호출한다. `create*`는 REQUIRED, `newTx*`는 REQUIRES_NEW로 걸려 있다고 하자.
 
 ```
 createOrder()                     // 주문 INSERT
  └ createPayment()                // 결제 INSERT
     └ createDelivery()            // 배송 INSERT
        └ createReceipt()          // 영수증 INSERT
-          └ nTxInsertHistory()    // 이력 INSERT (REQUIRES_NEW)
+          └ newTxInsertHistory()  // 이력 INSERT (REQUIRES_NEW)
 ```
 
 ## 2. 전부 성공 시나리오 — 트랜잭션은 2개, 커밋도 2번
@@ -27,9 +27,9 @@ createOrder()                     // 주문 INSERT
  6   │ │ ├ 배송 INSERT    → 주문 트랜잭션에 담김
  7   │ │ ├ createReceipt 시작 → 아무것도 안 함 (편승)
  8   │ │ │ ├ 영수증 INSERT → 주문 트랜잭션에 담김
- 9   │ │ │ ├ nTxInsertHistory 시작 → 무조건 새로! → 이력 트랜잭션을 엶 (주문 트랜잭션은 잠깐 대기)
+ 9   │ │ │ ├ newTxInsertHistory 시작 → 무조건 새로! → 이력 트랜잭션을 엶 (주문 트랜잭션은 잠깐 대기)
 10   │ │ │ │ └ 이력 INSERT → 이력 트랜잭션에 담김
-11   │ │ │ ├ nTxInsertHistory 끝  → ★ 이력 트랜잭션 커밋 (이력 확정) → 주문 트랜잭션 다시 진행
+11   │ │ │ ├ newTxInsertHistory 끝  → ★ 이력 트랜잭션 커밋 (이력 확정) → 주문 트랜잭션 다시 진행
 12   │ │ │ └ createReceipt 리턴   → createDelivery로 복귀 (커밋 없음 — 주인 아님)
 13   │ │ └ createDelivery 리턴    → createPayment로 복귀 (커밋 없음)
 14   │ └ createPayment 리턴       → createOrder로 복귀 (커밋 없음)
@@ -48,11 +48,11 @@ createOrder()                     // 주문 INSERT
 REQUIRES_NEW가 왜 존재하는지는 실패 케이스에서 드러난다.
 
 ```
-주문 INSERT → 결제 → 배송 → 영수증 → [nTx: 이력 커밋★] → 나머지 진행 → 주문 커밋
+주문 INSERT → 결제 → 배송 → 영수증 → [newTx: 이력 커밋★] → 나머지 진행 → 주문 커밋
 
-실패 지점 A (nTx 도달 전)   → 전부 롤백. 이력도 없음 (아예 실행을 못 했으니까)
-실패 지점 B (nTx 안에서)    → 이력 롤백 + 예외가 밖으로 튀면 주문도 롤백. 전멸
-실패 지점 C (nTx 커밋 후)   → 주문·결제·배송·영수증 롤백. 이력만 생존 ← nTx의 존재 이유
+실패 지점 A (newTx 도달 전) → 전부 롤백. 이력도 없음 (아예 실행을 못 했으니까)
+실패 지점 B (newTx 안에서)  → 이력 롤백 + 예외가 밖으로 튀면 주문도 롤백. 전멸
+실패 지점 C (newTx 커밋 후) → 주문·결제·배송·영수증 롤백. 이력만 생존 ← newTx의 존재 이유
 ```
 
 C 케이스가 핵심 용도다: "본 작업은 실패로 롤백됐지만, 감사 로그·실패 카운트만은 남아야 한다."
@@ -61,7 +61,7 @@ C 케이스가 핵심 용도다: "본 작업은 실패로 롤백됐지만, 감�
 
 | 오해 | 정답 |
 |---|---|
-| "결제 메서드에 진입하면 결제 트랜잭션이 열린다" | 안 열린다. REQUIRED는 "이미 있으면 편승". 새 트랜잭션을 여는 건 REQUIRES_NEW(`nTx*`)뿐 |
+| "결제 메서드에 진입하면 결제 트랜잭션이 열린다" | 안 열린다. REQUIRED는 "이미 있으면 편승". 새 트랜잭션을 여는 건 REQUIRES_NEW(`newTx*`)뿐 |
 | "결제가 리턴하면 다음 배송 트랜잭션으로 넘어간다" | 리턴 = 자기를 부른 메서드의 **다음 줄로 복귀**일 뿐, 트랜잭션 사건이 아니다. 게다가 이 예제에선 배송이 결제 **몸통 안에서** 호출된다(결제가 리턴하기 전에) |
 | "트랜잭션 안에 트랜잭션이 겹겹이 있다"와 "장바구니 하나"가 모순 | 둘 다 맞다. 겹겹이 = **논리적 경계**(메서드마다 인터셉터가 문 앞에 서서 판단), 하나 = **물리적 DB 트랜잭션**(REQUIRED는 전부 하나로 합쳐짐) |
 | "커밋은 메서드마다 일어난다" | 커밋 권한은 주인에게만. 편승한 메서드의 리턴은 무사건 |
